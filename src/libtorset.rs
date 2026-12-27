@@ -1,3 +1,4 @@
+//! Parse the microdescriptor consensus of tor and generate firewall sets with the addresses of all relays.
 #![ allow( clippy::suspicious_else_formatting ) ]
 
 mod ipset           ;
@@ -13,10 +14,10 @@ mod import
 {
 	pub(crate) use
 	{
-		anyhow :: { ensure, Context                                       } ,
-		chrono :: { DateTime, NaiveDateTime, Utc                          } ,
-		log    :: { error                                                 } ,
-		std    :: { fs::read_to_string, io::{ self, Read }, net::Ipv4Addr } ,
+		anyhow :: { ensure, Context              } ,
+		chrono :: { DateTime, NaiveDateTime, Utc } ,
+		log    :: { error                        } ,
+		std    :: { fs, io, net::Ipv4Addr        } ,
 	};
 }
 
@@ -27,16 +28,16 @@ use import::*;
 const DEFAULT_INPUT_FILE: &str = "/var/lib/tor/cached-microdesc-consensus";
 
 
-// The interface:
-//
+/// Parse all relays (the `r` lines) in the text of a microdescriptor consensus. Lines that can't be parsed are skipped,
+/// and their number is logged as an error.
+///
+/// Returns an error if there isn't a single valid one.
 //
 pub fn parse_descriptors( input: &str ) -> Result< Vec<MicroDescriptor>, anyhow::Error >
 {
-	// At the time of writing (beginning 2018) there were 6125 relays in the consensus file.
-	// The size of MicroDescriptor is 72 bytes, which gives 420KB plus the size of the string nickname and identifiers.
-	// Those latter are usually under 50 bytes, which gives a total of +/- 800KB.
+	// There were 6125 relays in the consensus at the beginning of 2018, and 9973 at the end of 2026.
 	//
-	let mut out    : Vec<MicroDescriptor> = Vec::with_capacity( 6300 );
+	let mut out    : Vec<MicroDescriptor> = Vec::with_capacity( 10_000 );
 	let mut counter: usize = 0;
 
 
@@ -50,48 +51,33 @@ pub fn parse_descriptors( input: &str ) -> Result< Vec<MicroDescriptor>, anyhow:
 	}
 
 
-	// We do return a result after all.after
-	//
 	ensure!( !out.is_empty(), "Could not find any valid microdescriptor in the text passed in." );
 
 	// Get some feedback about whether we get in a lot of lines that fail to parse.
 	//
-	if counter != 0 { error!( "ERROR: Number of microdescriptor lines that failed to parse: {:?}\n", counter ); }
+	if counter != 0 { error!( "Number of microdescriptor lines that failed to parse: {counter}" ); }
 
 	Ok(out)
 }
 
 
 
+/// Read a consensus file into a string. The special value `stdin` reads from standard input. Without a file, it reads the
+/// default one of tor: `/var/lib/tor/cached-microdesc-consensus`.
+//
 pub fn read_descriptors( file: Option<&str> ) -> Result<String, anyhow::Error>
 {
-	let path;
-
-
-	if let Some(f) = file { path = String::from(f)                    }
-	else                  { path = String::from( DEFAULT_INPUT_FILE ) }
-
-
-	let mut buffer = String::new();
-
+	let path = file.unwrap_or( DEFAULT_INPUT_FILE );
 
 	if path == "stdin"
 	{
-		io::stdin()
-
-			.read_to_string( &mut buffer )
-			.context( "Reading from stdin" )?;
+		io::read_to_string( io::stdin() ).context( "Reading from stdin" )
 	}
-	// Read the file contents into a string, returns `io::Result<usize>`
-	// We set the starting size to 2MB here, so we avoid reallocation while reading from the file.
-	//
+
 	else
 	{
-		buffer = read_to_string( &path ).context( path )?
+		fs::read_to_string( path ).with_context( || path.to_string() )
 	}
-
-
-	Ok( buffer )
 }
 
 

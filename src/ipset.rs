@@ -1,18 +1,11 @@
-// The desired output is a set that can be assigned to a variable, like so:
-//
-// define torset = { 1.1.1.1 . 443, 2.2.2.2 . 9050,
-// 	...
-// }
-//
-// We probably only want to have a method that only outputs the actual address lines, so it can also be used slightly differently.
-// However we can add additional methods that wrap it up into a complete nftables file, and even write it to disk if you like.
-//
-//
 use crate::MicroDescriptor;
 
 
 
-// Create valid ipset to be piped to the ipset command
+/// Create input for `ipset restore`, which creates the set or replaces its content.
+///
+/// It fills a temporary set called `tmp_<set_name>` first. The names of ipsets are limited to 31 characters, so `set_name`
+/// can have at most 27.
 //
 pub fn ipset( data: &[MicroDescriptor], set_name: &str, ports: bool ) -> String
 {

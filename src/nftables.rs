@@ -12,7 +12,7 @@ use crate::MicroDescriptor;
 
 
 
-// Create a comma separated list of ip . port entries to put in a nftables set
+/// Create a comma separated list of `ip` or `ip . port` entries to put in an nftables set.
 //
 pub fn nft_plain( data: &[MicroDescriptor], ports: bool ) -> String
 {
@@ -52,7 +52,7 @@ pub fn nft_plain( data: &[MicroDescriptor], ports: bool ) -> String
 
 
 
-// Create valid nftables variable statement that can be send to a file for inclusion or to nft on the command line.
+/// Create an nftables `define` statement, for a file to include in your configuration.
 //
 pub fn nft_var( input: &[MicroDescriptor], var_name: &str, ports: bool ) -> String
 {
