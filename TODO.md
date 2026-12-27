@@ -4,5 +4,3 @@
 - nftables: without `--ports`, an ip address appears once for every relay that runs on it. nft accepts that, but
   removing the duplicates would make the file smaller.
 - Refuse ipset names longer than 27 characters instead of letting `ipset restore` fail.
-- The fuzzer in the submodule torset-alf depends on `../torset`, which only exists if it's checked out next to torset
-  instead of inside it.
