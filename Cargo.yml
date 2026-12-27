@@ -1,0 +1,36 @@
+package:
+
+  version       : 19.2.10
+  name          : torset
+  authors       : [ Naja Melan <najamelan@riseup.net> ]
+  description   : Generate an ipset or an nftables set of all tor nodes from the cached consensus of tor, for use in firewalls.
+  repository    : https://github.com/najamelan/torset
+  readme        : README.md
+  license       : Unlicense
+  edition       : 2018
+
+
+lib:
+
+  name: libtorset
+  path: src/libtorset.rs
+
+
+bin:
+
+  - name: torset
+    path: src/main.rs
+
+
+dependencies:
+
+  # Public dependencies, bump major if changing any version number here.
+  #
+  anyhow    : 1
+  chrono    : 0.4
+
+  # private deps
+  #
+  clap      : 2
+  env_logger: 0.8
+  log       : 0.4

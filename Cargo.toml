@@ -1,28 +1,26 @@
+# Generated from Cargo.yml by the cargo-yml plugin. Do not edit by hand: change Cargo.yml instead.
+
 [package]
-
-	name    = "torset"
-	version = "19.2.10"
-	authors = [ "Naja Melan <najamelan on autistici.org>" ]
-	edition = "2018"
-	license = "Unlicense"
-
+version = "19.2.10"
+name = "torset"
+authors = ["Naja Melan <najamelan@riseup.net>"]
+description = "Generate an ipset or an nftables set of all tor nodes from the cached consensus of tor, for use in firewalls."
+repository = "https://github.com/najamelan/torset"
+readme = "README.md"
+license = "Unlicense"
+edition = "2018"
 
 [lib]
-
-	name = "libtorset"
-	path = "src/libtorset.rs"
-
+name = "libtorset"
+path = "src/libtorset.rs"
 
 [[bin]]
-
-	name = "torset"
-	path = "src/main.rs"
-
+name = "torset"
+path = "src/main.rs"
 
 [dependencies]
-
-	anyhow     = "1"
-	chrono      = "0.4.0"
-	clap        = "2"
-	env_logger  = "0.8"
-	log         = "0.4"
+anyhow = "1"
+chrono = "0.4"
+clap = "2"
+env_logger = "0.8"
+log = "0.4"
