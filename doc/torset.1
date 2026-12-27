@@ -1,7 +1,7 @@
 .\" generated with Ronn/v0.7.3
 .\" http://github.com/rtomayko/ronn/tree/0.7.3
 .
-.TH "TORSET" "1" "January 2019" "" ""
+.TH "TORSET" "1" "December 2026" "" ""
 .
 .SH "NAME"
 \fBtorset\fR \- generate an ipset or an nftables variable containing all tor nodes
@@ -10,10 +10,10 @@
 \fBtorset\fR help\~\~\~\~\~[subcommand]
 .
 .br
-\fBtorset\fR ipset\~\~\~\~\fIset_name\fR | ipset restore
+\fBtorset\fR ipset\~\~\~\~[set_name] [OPTIONS] | ipset restore
 .
 .br
-\fBtorset\fR nftables\~\fIvar_name\fR > /etc/nftables/tornodes\.conf
+\fBtorset\fR nftables\~[var_name] [OPTIONS] > /etc/nftables/tornodes\.conf
 .
 .SH "DESCRIPTION"
 \fBtorset\fR creates an ipset or an nftables variable containing all tor nodes, for use in firewalls\. If you want to transparently reroute traffic through tor, you would create a firewall rule to make sure no other outgoing connections get through, and you would not want to reroute traffic that already connects to tor, to avoid double torifying\.
@@ -32,7 +32,7 @@ The first argument after the subcommand can be a set_name for ipset or a var_nam
 .
 .TP
 \fBset_name\fR
-the set created by ipset will be \fBcreate set_name hash:ip,port \-exist\fR (if \-\-ports is used)
+the set created by ipset will be \fBcreate set_name hash:ip,port \-exist\fR (if \-\-ports is used)\. At most 27 characters\.
 .
 .br
 defaults to \fBtornodes\fR
@@ -50,7 +50,7 @@ Prints help information
 .
 .TP
 \fB\-i\fR, \fB\-\-input\fR \fIfilename\fR
-Where to read the consensus file from\. Note that the default value usually requires torset to be run as root\. If you don\'t want torset to run as root, you can pipe to stdin\. This options accepts the special value: \'stdin\'\. [default: /var/lib/tor/cached\-microdesc\-consensus]
+Where to read the consensus file from\. Note that the default value usually requires torset to be run as root\. If you don\'t want torset to run as root, you can pipe to stdin\. This option accepts the special value: \'stdin\'\. [default: /var/lib/tor/cached\-microdesc\-consensus]
 .
 .TP
 \fB\-o\fR, \fB\-\-output\fR \fIfilename\fR
@@ -58,7 +58,7 @@ Where to send the results\. Special values accepted: \'stdout\' and \'stderr\' [
 .
 .TP
 \fB\-p\fR, \fB\-\-ports\fR
-Mmake a set with both ip addresses and ports\. [default: off]
+Make a set with both ip addresses and ports\. [default: off]
 .
 .TP
 \fB\-V\fR, \fB\-\-version\fR
@@ -71,7 +71,7 @@ Generate an ipset with ports and pipe it to ipset\. Read from \fB/var/lib/tor/ca
 .
 .nf
 
-sudo torset ipset \-\-ports | ipset restore
+sudo torset ipset \-\-ports | sudo ipset restore
 .
 .fi
 .
@@ -84,17 +84,17 @@ Run without root:
 .
 .nf
 
-sudo cat /var/lib/tor/cached\-microdesc\-consensus | torset ipset \-\-ports | sudo ipset restore
+sudo cat /var/lib/tor/cached\-microdesc\-consensus | torset ipset \-\-ports \-\-input stdin | sudo ipset restore
 .
 .fi
 .
 .IP "" 0
 .
 .SH "BUGS"
-Please report any bugs to http://github\.com/najamelan/torset
+Please report any bugs to https://github\.com/najamelan/torset
 .
 .SH "COPYRIGHT"
 Torset is Unlicense (https://unlicense\.org/)
 .
 .SH "SEE ALSO"
-ipset(1), nft(8)
+ipset(8), nft(8)

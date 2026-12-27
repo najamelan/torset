@@ -25,7 +25,7 @@ torset does not generate ip6 sets.
   The first argument after the subcommand can be a set_name for ipset or a var_name for nftables:
 
   * **set_name**:
-    the set created by ipset will be `create set_name hash:ip,port -exist` (if --ports is used)  
+    the set created by ipset will be `create set_name hash:ip,port -exist` (if --ports is used). At most 27 characters.  
     defaults to `tornodes`
 
   * **var_name**:
@@ -36,13 +36,13 @@ torset does not generate ip6 sets.
     Prints help information
 
   * `-i`, `--input` <filename>:
-    Where to read the consensus file from. Note that the default value usually requires torset to be run as root. If you don't want torset to run as root, you can pipe to stdin. This options accepts the special value: 'stdin'.  [default: /var/lib/tor/cached-microdesc-consensus]
+    Where to read the consensus file from. Note that the default value usually requires torset to be run as root. If you don't want torset to run as root, you can pipe to stdin. This option accepts the special value: 'stdin'.  [default: /var/lib/tor/cached-microdesc-consensus]
 
   * `-o`, `--output` <filename>:
     Where to send the results. Special values accepted: 'stdout' and 'stderr' [default: stdout]
 
   * `-p`, `--ports`:
-    Mmake a set with both ip addresses and ports. [default: off]
+    Make a set with both ip addresses and ports. [default: off]
 
   * `-V`, `--version`:
     Prints version information
@@ -59,7 +59,7 @@ torset does not generate ip6 sets.
 
 ## BUGS
 
-Please report any bugs to http://github.com/najamelan/torset
+Please report any bugs to https://github.com/najamelan/torset
 
 ## COPYRIGHT
 
@@ -67,4 +67,4 @@ Torset is Unlicense (https://unlicense.org/)
 
 ## SEE ALSO
 
-ipset(1), nft(8)
+ipset(8), nft(8)
