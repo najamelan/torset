@@ -8,6 +8,7 @@
 // - ✔ write to a file and to stderr
 // - ✔ no subcommand shows the help and fails
 // - ✔ an error is shown once, with its cause
+// - ✔ a closed stdout is an error, not a panic
 //
 use std::{ fs, io::Write, process::{ Command, Output, Stdio } };
 
@@ -139,4 +140,33 @@ fn error_shown_once()
 	assert_eq!( out.status.code(), Some(1) );
 	assert_eq!( err.matches("/nonexistent").count(), 1, "{err}" );
 	assert!( err.contains("No such file or directory"), "{err}" );
+}
+
+
+
+#[ test ]
+//
+fn closed_stdout()
+{
+	let mut child = Command::new( env!("CARGO_BIN_EXE_torset") )
+
+		.args  ( ["ipset", "-i", "stdin"] )
+		.stdin ( Stdio::piped()           )
+		.stdout( Stdio::piped()           )
+		.stderr( Stdio::piped()           )
+		.spawn ()
+		.expect( "spawn torset" );
+
+
+	// Torset only writes once it has read all of stdin, so stdout is always closed by then.
+	//
+	drop( child.stdout.take() );
+	child.stdin.take().expect( "stdin" ).write_all( NODE.as_bytes() ).expect( "write stdin" );
+
+	let out = child.wait_with_output().expect( "wait for torset" );
+	let err = String::from_utf8_lossy( &out.stderr );
+
+	assert_eq!( out.status.code(), Some(1), "{err}" );
+
+	assert!( err.contains("Writing to stdout"), "{err}" );
 }

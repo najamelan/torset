@@ -7,7 +7,7 @@ mod import
 		anyhow    :: { Context                                             } ,
 		clap      :: { Arg, ArgAction, Command                             } ,
 		libtorset :: { ipset, nft_var, parse_descriptors, read_descriptors } ,
-		std       :: { fs, process                                         } ,
+		std       :: { fs, io::{ self, Write }, process                    } ,
 	};
 }
 
@@ -96,13 +96,24 @@ fn try_main() -> TorsetResult<()>
 
 	match value( "output" )
 	{
-		"stdout" => print!( "{out}" )                                            ,
-		"stderr" => eprint!( "{out}" )                                           ,
-		file     => fs::write( file, &out ).with_context( || file.to_string() )? ,
+		"stdout" => write_all( io::stdout(), &out ).context( "Writing to stdout" )? ,
+		"stderr" => write_all( io::stderr(), &out ).context( "Writing to stderr" )? ,
+		file     => fs::write( file, &out ).with_context( || file.to_string() )?    ,
 	}
 
 
 	Ok(())
+}
+
+
+
+// Print! panics when the other side of a pipe is closed.
+//
+fn write_all( mut to: impl Write, out: &str ) -> io::Result<()>
+{
+	to.write_all( out.as_bytes() )?;
+
+	to.flush()
 }
 
 
