@@ -30,9 +30,7 @@ const USAGE: &str = "torset help     [subcommand]
              torset nftables [var_name]   [OPTIONS] > /etc/tornodes.conf";
 
 
-const INPUT_HELP: &str =
-
-	"Where to read the consensus file from. Note that the default value usually requires torset to be run as root. \
+const INPUT_HELP: &str = "Where to read the consensus file from. Note that the default value usually requires torset to be run as root. \
 If you don't want torset to run as root, you can pipe to stdin. Special value accepted: 'stdin'.";
 
 

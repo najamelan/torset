@@ -8,7 +8,7 @@
 // However we can add additional methods that wrap it up into a complete nftables file, and even write it to disk if you like.
 //
 //
-use crate::microdescriptor::MicroDescriptor;
+use crate::MicroDescriptor;
 
 
 

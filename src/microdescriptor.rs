@@ -1,7 +1,4 @@
-use std::str        :: FromStr  ;
-use std::net        :: Ipv4Addr ;
-use chrono::prelude :: *        ;
-use anyhow          :: ensure   ;
+use crate::import::*;
 
 
 // MicroDescriptor - Currently only parse the 'r' line of the consensus file which holds
@@ -80,12 +77,12 @@ use anyhow          :: ensure   ;
 //
 pub struct MicroDescriptor
 {
-	pub nickname   : String             ,
-	pub identifier : String             ,
-	pub publication: DateTime<Utc>      ,
-	pub ip         : std::net::Ipv4Addr ,
-	pub orport     : u16                ,
-	pub dirport    : u16                ,
+	pub nickname   : String        ,
+	pub identifier : String        ,
+	pub publication: DateTime<Utc> ,
+	pub ip         : Ipv4Addr      ,
+	pub orport     : u16           ,
+	pub dirport    : u16           ,
 }
 
 
@@ -107,7 +104,7 @@ impl MicroDescriptor
 			NaiveDateTime::parse_from_str( &format!("{} {}", split[3], split[4]), "%Y-%m-%d %H:%M:%S" )?.and_utc();
 
 
-		let ip = Ipv4Addr::from_str( split[5] )?;
+		let ip: Ipv4Addr = split[5].parse()?;
 
 		// https://en.wikipedia.org/wiki/Registered_port
 		// Should fail if overflow occurs. I checked the std source.
@@ -133,7 +130,11 @@ impl MicroDescriptor
 //
 mod tests
 {
-	use super::*;
+	use
+	{
+		chrono :: TimeZone ,
+		super  :: *        ,
+	};
 
 
 

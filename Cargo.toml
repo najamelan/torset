@@ -8,7 +8,7 @@ description = "Generate an ipset or an nftables set of all tor nodes from the ca
 repository = "https://github.com/najamelan/torset"
 readme = "README.md"
 license = "Unlicense"
-edition = "2018"
+edition = "2024"
 
 [lib]
 name = "libtorset"

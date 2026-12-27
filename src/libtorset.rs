@@ -1,19 +1,27 @@
 #![ allow( clippy::suspicious_else_formatting ) ]
 
+mod ipset           ;
 mod microdescriptor ;
 mod nftables        ;
-mod ipset           ;
 
-// mod errors;
-pub use microdescriptor :: *                   ;
-pub use nftables        :: nft_var             ;
-pub use nftables        :: nft_plain           ;
-pub use ipset           :: ipset               ;
-    use anyhow          :: { ensure, Context } ;
-    use std::fs         :: read_to_string      ;
-    use log             :: error               ;
-    use std             :: io                  ;
-    use std::io         :: Read                ;
+pub use ipset           :: ipset                  ;
+pub use microdescriptor :: *                      ;
+pub use nftables        :: { nft_plain, nft_var } ;
+
+
+mod import
+{
+	pub(crate) use
+	{
+		anyhow :: { ensure, Context                                       } ,
+		chrono :: { DateTime, NaiveDateTime, Utc                          } ,
+		log    :: { error                                                 } ,
+		std    :: { fs::read_to_string, io::{ self, Read }, net::Ipv4Addr } ,
+	};
+}
+
+
+use import::*;
 
 
 const DEFAULT_INPUT_FILE: &str = "/var/lib/tor/cached-microdesc-consensus";
@@ -34,9 +42,11 @@ pub fn parse_descriptors( input: &str ) -> Result< Vec<MicroDescriptor>, anyhow:
 
 	for line in input.lines().filter( |l| l.starts_with( "r " ) )
 	{
-		if let Ok( parsed ) = MicroDescriptor::new( line ) { out.push( parsed ); }
-
-		else { counter += 1; }
+		match MicroDescriptor::new( line )
+		{
+			Ok ( parsed ) => out.push( parsed ) ,
+			Err( _      ) => counter += 1       ,
+		}
 	}
 
 

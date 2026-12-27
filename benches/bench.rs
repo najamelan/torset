@@ -3,10 +3,14 @@
 // The benchmarks here let us measure how long it takes to run torset
 extern crate test;
 
-use libtorset;
-use std::fs   :: write   ;
-use test      :: Bencher ;
-use libtorset :: *       ;
+
+
+use
+{
+	libtorset :: *       ,
+	std::fs   :: write   ,
+	test      :: Bencher ,
+};
 
 
 fn setup() -> Vec<MicroDescriptor>
