@@ -22,7 +22,7 @@ After compilation this program doesn't require you to install any scripting lang
 libtorset
 =========
 
-__Security status__: I haven't audited the code with insane scrutiny, but there is no unsafe, and the algorithm of Microdescriptor::new is so simple that I don't think something could go wrong unless there is a bug in the functionality it uses from the standard library, in the date parsing of _chrono_ or in the `ensure!` macro from _anyhow_. I'm pretty confident there's nothing to exploit here, but I could one day dissect every line of the program and give it some thought about possible flaws, but I haven't got time for that right now. I actually did run a fuzzer on it, which didn't discover anything (the code is in the submodule torset-alf).
+__Security status__: I haven't audited the code with insane scrutiny, but there is no unsafe, and the algorithm of Microdescriptor::new is so simple that I don't think something could go wrong unless there is a bug in the functionality it uses from the standard library, in the date parsing of _jiff_ or in the `ensure!` macro from _anyhow_. I'm pretty confident there's nothing to exploit here, but I could one day dissect every line of the program and give it some thought about possible flaws, but I haven't got time for that right now. I actually did run a fuzzer on it, which didn't discover anything (the code is in the submodule torset-alf).
 
 The crate is split between a library and a cli frontend, so if you need to parse a microdescriptor consensus, you can link against the library to read all fields of the `r` lines (nickname, identity, publication time, ip address and ports). It's not on crates.io, so add it as a git dependency:
 

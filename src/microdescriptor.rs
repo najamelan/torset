@@ -4,7 +4,7 @@ use crate::import::*;
 // MicroDescriptor - Currently only parse the 'r' line of the consensus file which holds
 // the ip address and ports for each relay.
 //
-// Note that we convert the strings to specific types like DateTime and Ipv4Address, even
+// Note that we convert the strings to specific types like Timestamp and Ipv4Addr, even
 // though we only need them as strings, but this guarantees validation.
 //
 // Description from dir-spec.txt (https://spec.torproject.org/dir-spec/)
@@ -116,7 +116,7 @@ pub struct MicroDescriptor
 
 	/// When the relay published its descriptor. In current consensus files this is always 2038-01-01 00:00:00.
 	//
-	pub publication: DateTime<Utc>,
+	pub publication: Timestamp,
 
 	/// The ipv4 address of the relay.
 	//
@@ -146,12 +146,8 @@ impl MicroDescriptor
 		//
 		ensure!( split.len() == 8, "Microdescriptor line does not contain 8 fields: {}", input );
 
-
-		let publication =
-
-			NaiveDateTime::parse_from_str( &format!("{} {}", split[3], split[4]), "%Y-%m-%d %H:%M:%S" )?.and_utc();
-
-
+		let date        = DateTime::strptime( "%Y-%m-%d %H:%M:%S", format!("{} {}", split[3], split[4]) )?;
+		let publication = Offset::UTC.to_timestamp( date )?;
 		let ip: Ipv4Addr = split[5].parse()?;
 
 		// https://en.wikipedia.org/wiki/Registered_port
@@ -178,11 +174,7 @@ impl MicroDescriptor
 //
 mod tests
 {
-	use
-	{
-		chrono :: TimeZone ,
-		super  :: *        ,
-	};
+	use super::*;
 
 
 
@@ -199,12 +191,12 @@ mod tests
 
 		let d = d.unwrap();
 
-		assert_eq!( d.nickname   , "CalyxInstitute14"                                   );
-		assert_eq!( d.identifier , "ABG9JIWtRdmE7EFZyI/AZuXjMA4"                        );
-		assert_eq!( d.publication, Utc.with_ymd_and_hms(2018, 1, 13, 8, 19, 4).unwrap() );
-		assert_eq!( d.ip         , Ipv4Addr::new(162, 247, 72, 201)                     );
-		assert_eq!( d.orport     , 443                                                  );
-		assert_eq!( d.dirport    , 80                                                   );
+		assert_eq!( d.nickname   , "CalyxInstitute14"                      );
+		assert_eq!( d.identifier , "ABG9JIWtRdmE7EFZyI/AZuXjMA4"           );
+		assert_eq!( d.publication, "2018-01-13T08:19:04Z".parse().unwrap() );
+		assert_eq!( d.ip         , Ipv4Addr::new(162, 247, 72, 201)        );
+		assert_eq!( d.orport     , 443                                     );
+		assert_eq!( d.dirport    , 80                                      );
 	}
 
 

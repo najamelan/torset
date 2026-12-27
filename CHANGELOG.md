@@ -13,6 +13,8 @@
 
   - All dependencies are updated. The generated sets are the same as before, but the help looks a bit different with the
     new version of _clap_, and torset now exits with code 2 instead of 1 when the arguments are missing.
+  - `MicroDescriptor::publication` in the library is now a `Timestamp` from _jiff_ instead of a `DateTime<Utc>` from
+    _chrono_, which is unmaintained (RUSTSEC-2026-0543).
   - The crate uses edition 2024, so it needs Rust 1.85 or later.
 
 ### Added

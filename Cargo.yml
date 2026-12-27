@@ -53,7 +53,7 @@ dependencies:
   # Public dependencies, bump major if changing any version number here.
   #
   anyhow: 1
-  chrono: { version: 0.4, default-features: false, features: [ std ] }
+  jiff  : { version: 1, default-features: false, features: [ std ] }
 
   # private deps
   #
