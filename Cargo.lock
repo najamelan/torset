@@ -359,7 +359,7 @@ dependencies = [
 
 [[package]]
 name = "torset"
-version = "19.2.10"
+version = "26.12.27"
 dependencies = [
  "anyhow",
  "chrono",

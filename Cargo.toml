@@ -1,7 +1,7 @@
 # Generated from Cargo.yml by the cargo-yml plugin. Do not edit by hand: change Cargo.yml instead.
 
 [package]
-version = "19.2.10"
+version = "26.12.27"
 name = "torset"
 authors = ["Naja Melan <najamelan@riseup.net>"]
 description = "Generate an ipset or an nftables set of all tor nodes from the cached consensus of tor, for use in firewalls."

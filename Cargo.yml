@@ -25,7 +25,7 @@ package:
   # - `git tag x.x.x` with version number.
   # - `git push && git push --tags`
   #
-  version       : 19.2.10
+  version       : 26.12.27
   name          : torset
   authors       : [ Naja Melan <najamelan@riseup.net> ]
   description   : Generate an ipset or an nftables set of all tor nodes from the cached consensus of tor, for use in firewalls.

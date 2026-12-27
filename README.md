@@ -75,7 +75,7 @@ Running torset will tell you:
 
 ```
 torset     : Generate or update an ipset or an nftables set of tornodes from the cached microdescriptor file.
-version    : 19.2.10 (by Naja Melan <najamelan@riseup.net>)
+version    : 26.12.27 (by Naja Melan <najamelan@riseup.net>)
 
 usage      : torset help     [subcommand]
              torset ipset    [set_name]   [OPTIONS] | ipset restore
