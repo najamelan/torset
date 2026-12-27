@@ -7,6 +7,7 @@
 // - ✔ read from stdin
 // - ✔ write to a file and to stderr
 // - ✔ no subcommand shows the help and fails
+// - ✔ an error is shown once, with its cause
 //
 use std::{ fs, io::Write, process::{ Command, Output, Stdio } };
 
@@ -125,4 +126,17 @@ fn no_subcommand()
 
 	assert!( !out.status.success()                                                      );
 	assert!(  String::from_utf8_lossy(&out.stderr).contains("usage      : torset help") );
+}
+
+
+#[ test ]
+//
+fn error_shown_once()
+{
+	let out = torset( &["ipset", "-i", "/nonexistent"], "" );
+	let err = String::from_utf8_lossy( &out.stderr );
+
+	assert_eq!( out.status.code(), Some(1) );
+	assert_eq!( err.matches("/nonexistent").count(), 1, "{err}" );
+	assert!( err.contains("No such file or directory"), "{err}" );
 }

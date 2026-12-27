@@ -66,7 +66,7 @@ fn main()
 	{
 		// Print the error, including all of its underlying causes.
 		//
-		eprintln!( "{}", pretty_error(&err) );
+		eprintln!( "{err:#}" );
 
 		process::exit(1);
 	}
@@ -103,25 +103,6 @@ fn try_main() -> TorsetResult<()>
 
 
 	Ok(())
-}
-
-
-
-/// Return a prettily formatted error, including its entire causal chain.
-//
-fn pretty_error( err: &anyhow::Error ) -> String
-{
-	let mut pretty = err.to_string();
-
-
-	for cause in err.chain()
-	{
-		pretty.push_str(  ": "              );
-		pretty.push_str( &cause.to_string() );
-	}
-
-
-	pretty
 }
 
 
