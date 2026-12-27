@@ -26,11 +26,11 @@ dependencies:
 
   # Public dependencies, bump major if changing any version number here.
   #
-  anyhow    : 1
-  chrono    : 0.4
+  anyhow: 1
+  chrono: { version: 0.4, default-features: false, features: [ std ] }
 
   # private deps
   #
-  clap      : 2
-  env_logger: 0.8
+  clap      : { version: 4, features: [ wrap_help ] }
+  env_logger: 0.11
   log       : 0.4

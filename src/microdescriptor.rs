@@ -101,8 +101,13 @@ impl MicroDescriptor
 		//
 		ensure!( split.len() == 8, "Microdescriptor line does not contain 8 fields: {}", input );
 
-		let publication = Utc.datetime_from_str( &(split[3].to_string() + split[4]), "%Y-%m-%d%H:%M:%S" )?;
-		let ip          = Ipv4Addr::from_str( split[5] )?;
+
+		let publication =
+
+			NaiveDateTime::parse_from_str( &format!("{} {}", split[3], split[4]), "%Y-%m-%d %H:%M:%S" )?.and_utc();
+
+
+		let ip = Ipv4Addr::from_str( split[5] )?;
 
 		// https://en.wikipedia.org/wiki/Registered_port
 		// Should fail if overflow occurs. I checked the std source.
@@ -145,12 +150,12 @@ mod tests
 
 		let d = d.unwrap();
 
-		assert_eq!( d.nickname   , "CalyxInstitute14"                     );
-		assert_eq!( d.identifier , "ABG9JIWtRdmE7EFZyI/AZuXjMA4"          );
-		assert_eq!( d.publication, Utc.ymd(2018, 1, 13).and_hms(8, 19, 4) );
-		assert_eq!( d.nickname   , "CalyxInstitute14"                     );
-		assert_eq!( d.orport     , 443                                    );
-		assert_eq!( d.dirport    , 80                                     );
+		assert_eq!( d.nickname   , "CalyxInstitute14"                                   );
+		assert_eq!( d.identifier , "ABG9JIWtRdmE7EFZyI/AZuXjMA4"                        );
+		assert_eq!( d.publication, Utc.with_ymd_and_hms(2018, 1, 13, 8, 19, 4).unwrap() );
+		assert_eq!( d.ip         , Ipv4Addr::new(162, 247, 72, 201)                     );
+		assert_eq!( d.orport     , 443                                                  );
+		assert_eq!( d.dirport    , 80                                                   );
 	}
 
 

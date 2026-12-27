@@ -1,10 +1,18 @@
 #![ allow( clippy::suspicious_else_formatting ) ]
 
-use libtorset :: *       ;
-use std       :: process ;
-use std::fs   :: write   ;
-use clap      :: { crate_authors, crate_version, App, AppSettings, Arg, ArgMatches, SubCommand } ;
-use anyhow    :: Context ;
+mod import
+{
+	pub(crate) use
+	{
+		anyhow    :: { Context                                             } ,
+		clap      :: { Arg, ArgAction, Command                             } ,
+		libtorset :: { ipset, nft_var, parse_descriptors, read_descriptors } ,
+		std       :: { fs, process                                         } ,
+	};
+}
+
+
+use import::*;
 
 
 /// Our type alias for handling errors throughout torset.
@@ -14,6 +22,42 @@ type TorsetResult<T> = anyhow::Result<T>;
 
 const DEFAULT_SETNAME: &str = "tornodes";
 const DEFAULT_INPUT  : &str = "/var/lib/tor/cached-microdesc-consensus";
+const ABOUT          : &str = "Generate or update an ipset or an nftables set of tornodes from the cached microdescriptor file.";
+
+
+const USAGE: &str = "torset help     [subcommand]
+             torset ipset    [set_name]   [OPTIONS] | ipset restore
+             torset nftables [var_name]   [OPTIONS] > /etc/tornodes.conf";
+
+
+const INPUT_HELP: &str =
+
+	"Where to read the consensus file from. Note that the default value usually requires torset to be run as root. \
+If you don't want torset to run as root, you can pipe to stdin. Special value accepted: 'stdin'.";
+
+
+const HELP_TEMPLATE: &str =
+"
+{name}     : {about}
+version    : {version} (by {author})
+
+usage      : {usage}
+
+description: {name} creates an ipset or an nftables variable containing all tor nodes, for use in firewalls.
+             If you want to transparently reroute traffic through tor, you would create a firewall rule to make
+             sure no other outgoing connections get through, and you would not want to reroute traffic that already
+             connects to tor, to avoid double torifying.
+
+             With the help of the set generated from torset you can do this in the most common firewalls on linux. Firehol does
+             not support ipsets with ports, so if you don't want to bother modifying the iptables rules, you can still generate
+             an ipset without the --ports option to get ip addresses only.
+
+             {name} does not generate ip6 sets.
+
+{subcommands}
+
+{options}
+";
 
 
 fn main()
@@ -32,87 +76,37 @@ fn main()
 
 
 
-//
-//
 fn try_main() -> TorsetResult<()>
 {
-	let args = arguments();
+	let matches = command().get_matches();
 
-	// print!("{:#?}", args);
-	let data   = read_descriptors( args.value_of("input") )?;
-	let parsed = parse_descriptors( &data )?;
-	let out: String;
+	// The global options can be given before or after the subcommand, clap makes them available in both.
+	//
+	let (format, args) = matches.subcommand().expect( "clap to require a subcommand" );
+	let ports          = args.get_flag( "ports" );
+	let value          = |id: &str| args.get_one::<String>(id).expect( "argument to have a default value" ).as_str();
+	let data           = read_descriptors( Some(value("input")) )?;
+	let parsed         = parse_descriptors( &data )?;
 
-
-	match args.subcommand_name()
+	let out = match format
 	{
-		Some( "ipset" ) =>
-		{
-			out = ipset
-			(
-				&parsed,
-
-				args
-					.subcommand_matches( "ipset"                                                  )
-					.expect            ( "CLI: No subcommand matches? Error in the clap library?" )
-					.value_of          ( "set_name"                                               )
-					.expect            ("CLI: No set_name value, even though we have a default? Error in the clap library?"),
-
-				args.is_present("ports"),
-			)
-		}
-
-		Some( "nftables" ) =>
-		{
-			out = nft_var
-			(
-				&parsed,
-
-				args
-					.subcommand_matches( "nftables"                                               )
-					.expect            ( "CLI: No subcommand matches? Error in the clap library?" )
-					.value_of          ( "var_name"                                               )
-					.expect            ("CLI: No var_name value, even though we have a default? Error in the clap library?"),
-
-				args.is_present("ports"),
-			)
-		}
-
-		_ =>
-		{
-			out = "".to_string() /*TODO: handle error*/
-		}
-	}
+		"ipset"    => ipset  ( &parsed, value("set_name"), ports )       ,
+		"nftables" => nft_var( &parsed, value("var_name"), ports )       ,
+		_          => unreachable!( "clap refuses unknown subcommands" ) ,
+	};
 
 
-	match args.value_of( "output" )
+	match value( "output" )
 	{
-		Some( "stdout" ) =>
-		{
-			print!( "{}", out )
-		}
-
-		Some( "stderr" ) =>
-		{
-			eprint!( "{}", out )
-		}
-
-		Some( file ) => print_to_file( file, &out )?,
-		None         => panic!( "No output specified, but we have a default value of stdout, so this shouln't happen." )
+		"stdout" => print!( "{out}" )                                            ,
+		"stderr" => eprint!( "{out}" )                                           ,
+		file     => fs::write( file, &out ).with_context( || file.to_string() )? ,
 	}
 
 
 	Ok(())
 }
 
-
-
-fn print_to_file( file: &str, out: &str ) -> TorsetResult<()>
-{
-	write( file, out ).context( file.to_string() )?;
-
-	Ok(())
-}
 
 
 /// Return a prettily formatted error, including its entire causal chain.
@@ -134,120 +128,111 @@ fn pretty_error( err: &anyhow::Error ) -> String
 
 
 
-fn arguments() -> ArgMatches<'static>
+fn command() -> Command
 {
-	App::new( "torset" )
+	Command::new( "torset" )
 
-		.author ( crate_authors!() )
-		.version( crate_version!() )
-		.about  ( "Generate or update an ipset or an nftables set of tornodes from the cached microdescriptor file." )
-		.setting( AppSettings::SubcommandRequiredElseHelp )
-		.usage  ( "torset help     [subcommand]\n             torset ipset    [set_name]   [OPTIONS] | ipset restore\n             torset nftables [var_name]   [OPTIONS] > /etc/tornodes.conf")
-		.template
-		(
-"
-{bin}     : {about}
-version    : {version} (by {author})
-
-usage      : {usage}
-
-description: {bin} creates an ipset or an nftables variable containing all tor nodes, for use in firewalls.you
-             If you want to transparently reroute traffic through tor, you would create a firewall rule to make
-             sure no other outgoing connections get through, and you would not want to reroute traffic that already
-             connects to tor, to avoid double torifying.
-
-             With the help of the set generated from torset you can do this in the most common firewalls on linux. Firehol does
-             not support ipsets with ports, so if you don't want to bother modifying the iptables rules, you can still generate
-             an ipset without the --ports option to get ip addresses only.
-
-             {bin} does not generate ip6 sets.
-
-{subcommands}
-
-{unified}
-"
-		)
-
-		.subcommand
-		(
-			SubCommand::with_name( "ipset" )
-
-				.about( "Generate an ipset of tor nodes" )
-
-				.arg
-				(
-					Arg::with_name( "set_name" )
-
-					.help         ( "The name of the ipset to create or replace" )
-					.index        ( 1                                            )
-					.default_value( DEFAULT_SETNAME                              )
-					.takes_value  ( true                                         )
-					.display_order( 1                                            )
-				)
-
-				.usage( "torset ipset [set_name] [OPTIONS] | ipset restore")
-
-		)
+		.author                ( env!("CARGO_PKG_AUTHORS") )
+		.version               ( env!("CARGO_PKG_VERSION") )
+		.about                 ( ABOUT                     )
+		.override_usage        ( USAGE                     )
+		.help_template         ( HELP_TEMPLATE             )
+		.max_term_width        ( 120                       )
+		.propagate_version     ( true                      )
+		.subcommand_required   ( true                      )
+		.arg_required_else_help( true                      )
+		.subcommand            ( ipset_command()           )
+		.subcommand            ( nftables_command()        )
+		.arg                   ( input_arg()               )
+		.arg                   ( output_arg()              )
+		.arg                   ( ports_arg()               )
+}
 
 
-		.subcommand
-		(
-			SubCommand::with_name( "nftables" )
 
-				.about( "Generate an nftables set of tor nodes" )
+fn ipset_command() -> Command
+{
+	let set_name = Arg::new( "set_name" )
 
-				.arg
-				(
-					Arg::with_name( "var_name" )
-
-					.help         ( "The name of the nftables variable containing the set" )
-					.index        ( 1                                                      )
-					.default_value( DEFAULT_SETNAME                                        )
-					.takes_value  ( true                                                   )
-					.display_order( 1                                                      )
-				)
-
-				.usage( "torset nftables [var_name] [OPTIONS] > /etc/nftables/tornodes.conf" )
-
-		)
+		.help( "The name of the ipset to create or replace" )
+		.default_value( DEFAULT_SETNAME );
 
 
-		.arg
-		(
-			Arg::with_name( "input"  )
+	Command::new( "ipset" )
 
-				.help         ( "Where to read the consensus file from. Note that the default value usually requires torset to be run as root. If you don't want torset to run as root, you can pipe to stdin. Special value accepted: 'stdin'. " )
-				.long         ( "input"       )
-				.short        ( "i"           )
-				.value_name   ( "filename"    )
-				.default_value( DEFAULT_INPUT )
-				.global       ( true          )
-		)
+		.about         ( "Generate an ipset of tor nodes"                    )
+		.override_usage( "torset ipset [set_name] [OPTIONS] | ipset restore" )
+		.arg           ( set_name                                            )
+}
 
 
-		.arg
-		(
-			Arg::with_name( "output"  )
+fn nftables_command() -> Command
+{
+	let var_name = Arg::new( "var_name" )
 
-				.help         ( "Where to send the results. Special values accepted: 'stdout' and 'stderr'" )
-				.long         ( "output"   )
-				.short        ( "o"        )
-				.value_name   ( "filename" )
-				.default_value( "stdout"   )
-				.global       ( true       )
-		)
+		.help( "The name of the nftables variable containing the set" )
+		.default_value( DEFAULT_SETNAME );
 
 
-		.arg
-		(
-			Arg::with_name( "ports" )
+	Command::new( "nftables" )
 
-				.help  ( "Whether to make a set with both ip addresses and ports" )
-				.long  ( "ports"                                                  )
-				.short ( "p"                                                      )
-				.global( true                                                     )
+		.about         ( "Generate an nftables set of tor nodes"                              )
+		.override_usage( "torset nftables [var_name] [OPTIONS] > /etc/nftables/tornodes.conf" )
+		.arg           ( var_name                                                             )
+}
 
-		)
 
-	.get_matches()
+fn input_arg() -> Arg
+{
+	Arg::new( "input" )
+
+		.help         ( INPUT_HELP    )
+		.long         ( "input"       )
+		.short        ( 'i'           )
+		.value_name   ( "filename"    )
+		.default_value( DEFAULT_INPUT )
+		.global       ( true          )
+}
+
+
+fn output_arg() -> Arg
+{
+	Arg::new( "output" )
+
+		.help         ( "Where to send the results. Special values accepted: 'stdout' and 'stderr'" )
+		.long         ( "output"   )
+		.short        ( 'o'        )
+		.value_name   ( "filename" )
+		.default_value( "stdout"   )
+		.global       ( true       )
+}
+
+
+fn ports_arg() -> Arg
+{
+	Arg::new( "ports" )
+
+		.help  ( "Whether to make a set with both ip addresses and ports" )
+		.long  ( "ports"                                                  )
+		.short ( 'p'                                                      )
+		.action( ArgAction::SetTrue                                       )
+		.global( true                                                     )
+}
+
+
+#[ cfg( test ) ]
+//
+mod tests
+{
+	use super::*;
+
+
+	// Clap checks the definition of the arguments at runtime, in debug builds only.
+	//
+	#[ test ]
+	//
+	fn clap_definition()
+	{
+		command().debug_assert();
+	}
 }
