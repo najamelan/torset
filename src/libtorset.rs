@@ -1,48 +1,42 @@
-#![allow(clippy::suspicious_else_formatting)]
+#![ allow( clippy::suspicious_else_formatting ) ]
 
-mod microdescriptor;
-mod nftables;
-mod ipset;
+mod microdescriptor ;
+mod nftables        ;
+mod ipset           ;
+
 // mod errors;
+pub use microdescriptor :: *                   ;
+pub use nftables        :: nft_var             ;
+pub use nftables        :: nft_plain           ;
+pub use ipset           :: ipset               ;
+    use anyhow          :: { ensure, Context } ;
+    use std::fs         :: read_to_string      ;
+    use log             :: error               ;
+    use std             :: io                  ;
+    use std::io         :: Read                ;
 
-pub use microdescriptor::*;
-pub use nftables       ::nft_var;
-pub use nftables       ::nft_plain;
-pub use ipset          ::ipset;
 
+const DEFAULT_INPUT_FILE: &str = "/var/lib/tor/cached-microdesc-consensus";
 
-use anyhow::{ ensure, Context };
-use std::fs::read_to_string;
-use log::{error};
-use std::io;
-use std::io::Read;
-
-const DEFAULT_INPUT_FILE: &str =  "/var/lib/tor/cached-microdesc-consensus";
 
 // The interface:
 //
 //
-
-pub fn parse_descriptors( input: &str ) -> Result< Vec< MicroDescriptor >, anyhow::Error >
+pub fn parse_descriptors( input: &str ) -> Result< Vec<MicroDescriptor>, anyhow::Error >
 {
 	// At the time of writing (beginning 2018) there were 6125 relays in the consensus file.
 	// The size of MicroDescriptor is 72 bytes, which gives 420KB plus the size of the string nickname and identifiers.
 	// Those latter are usually under 50 bytes, which gives a total of +/- 800KB.
 	//
-	let mut out    : Vec< MicroDescriptor > = Vec::with_capacity( 6300 );
+	let mut out    : Vec<MicroDescriptor> = Vec::with_capacity( 6300 );
 	let mut counter: usize = 0;
+
 
 	for line in input.lines().filter( |l| l.starts_with( "r " ) )
 	{
-		if let Ok( parsed ) = MicroDescriptor::new( line )
-		{
-			out.push( parsed );
-		}
+		if let Ok( parsed ) = MicroDescriptor::new( line ) { out.push( parsed ); }
 
-		else
-		{
-			counter += 1;
-		}
+		else { counter += 1; }
 	}
 
 
@@ -50,42 +44,45 @@ pub fn parse_descriptors( input: &str ) -> Result< Vec< MicroDescriptor >, anyho
 	//
 	ensure!( !out.is_empty(), "Could not find any valid microdescriptor in the text passed in." );
 
-
 	// Get some feedback about whether we get in a lot of lines that fail to parse.
 	//
-	if counter != 0
-	{
-		error!( "ERROR: Number of microdescriptor lines that failed to parse: {:?}\n", counter );
-	}
+	if counter != 0 { error!( "ERROR: Number of microdescriptor lines that failed to parse: {:?}\n", counter ); }
 
-
-	Ok( out )
+	Ok(out)
 }
 
 
 
-pub fn read_descriptors( file: Option< &str > ) -> Result< String, anyhow::Error >
+pub fn read_descriptors( file: Option<&str> ) -> Result<String, anyhow::Error>
 {
 	let path;
 
-	if let Some( f ) = file { path = String::from( f                  ) }
-	else                    { path = String::from( DEFAULT_INPUT_FILE ) }
+
+	if let Some(f) = file { path = String::from(f)                    }
+	else                  { path = String::from( DEFAULT_INPUT_FILE ) }
+
 
 	let mut buffer = String::new();
 
+
 	if path == "stdin"
 	{
-		io::stdin().read_to_string( &mut buffer ).context( "Reading from stdin" )?;
+		io::stdin()
+
+			.read_to_string( &mut buffer )
+			.context( "Reading from stdin" )?;
 	}
 	// Read the file contents into a string, returns `io::Result<usize>`
 	// We set the starting size to 2MB here, so we avoid reallocation while reading from the file.
 	//
-	else { buffer = read_to_string( &path ).context( path )? }
+	else
+	{
+		buffer = read_to_string( &path ).context( path )?
+	}
+
 
 	Ok( buffer )
 }
-
-
 
 
 
@@ -94,6 +91,8 @@ pub fn read_descriptors( file: Option< &str > ) -> Result< String, anyhow::Error
 mod tests
 {
 	use super::*;
+
+
 
 	#[ test ]
 	//
@@ -111,22 +110,22 @@ r UbuntuCore201 U/oDBUt/V5j9RE6nLLFw8ngffKw 2018-01-13 15:30:49 88.175.188.246 3
 m 2yd/vfmaGts8m3AWoKM5BNbvPTUVMiHzrVpq+jbfaOs
 s Running V2Dir Valid
 v Tor 0.3.1.9";
-
 		let result = parse_descriptors( input );
 
-		assert!   ( result.is_ok ()          );
+		assert!( result.is_ok() );
 		assert_eq!( result.unwrap().len(), 2 );
 	}
+
 
 
 	#[ test ]
 	//
 	fn read_from_file()
 	{
-		let input  = read_descriptors( Some( "data/sample_consensus" ) ).expect( "Can not open file data/sample_consensus" );
+		let input  = read_descriptors( Some("data/sample_consensus") ).expect( "Can not open file data/sample_consensus" );
 		let result = parse_descriptors( &input );
 
-		assert!   ( result.is_ok ()             );
+		assert!( result.is_ok() );
 		assert_eq!( result.unwrap().len(), 6124 );
 	}
 }
