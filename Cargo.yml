@@ -1,5 +1,30 @@
 package:
 
+  # When releasing:
+  #
+  # - last check for all TODO, FIXME, expect, unwrap.
+  # - recheck log statements (informative, none left that were just for development, ...)
+  # - `cargo +nightly doc --no-deps --open` and re-read and final polish of documentation.
+  #
+  # - Update CHANGELOG.md.
+  # - Update version numbers in Cargo.yml, Cargo.toml, usage section of readme.
+  # - If the options changed: update the usage section of the readme and the man page (doc/torset.1.ronn and doc/torset.1).
+  #
+  # - `caf` (format with the structural rustfmt fork, see CONTRIBUTING.md) and review the diff.
+  # - `touch **.rs && cargo +nightly clippy --tests --benches`
+  # - `cargo update`
+  # - `cargo outdated --root-deps-only`
+  # - `cargo +nightly udeps --all-targets`
+  # - `cargo audit`
+  # - `cargo crev crate verify --show-all --recursive` and review.
+  # - `cargo test`
+  #
+  # - push dev and verify CI result
+  #
+  # - `git checkout master && git merge dev --no-ff`
+  # - `git tag x.x.x` with version number.
+  # - `git push && git push --tags`
+  #
   version       : 19.2.10
   name          : torset
   authors       : [ Naja Melan <najamelan@riseup.net> ]
@@ -8,6 +33,7 @@ package:
   readme        : README.md
   license       : Unlicense
   edition       : 2024
+  exclude       : [ ci, TODO.md ]
 
 
 lib:

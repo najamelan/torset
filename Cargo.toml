@@ -9,6 +9,7 @@ repository = "https://github.com/najamelan/torset"
 readme = "README.md"
 license = "Unlicense"
 edition = "2024"
+exclude = ["ci", "TODO.md"]
 
 [lib]
 name = "libtorset"
